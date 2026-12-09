@@ -4,11 +4,11 @@ from datetime import timedelta
 from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_SCAN_INTERVAL
-from homeassistant.core import DOMAIN, HomeAssistant
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt
 from .api import API, APIAuthError, APIConnectionError
-from .const import DEFAULT_SCAN_INTERVAL, USE_MOCK_DATA, CONF_COOKIE_STRING
+from .const import DOMAIN, DEFAULT_SCAN_INTERVAL, USE_MOCK_DATA, CONF_COOKIE_STRING
 from homeassistant.helpers import issue_registry as ir
 import logging
 
