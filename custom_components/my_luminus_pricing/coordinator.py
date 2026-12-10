@@ -36,6 +36,7 @@ class LuminusCoordinator(DataUpdateCoordinator):
             cookie_string=config_entry.data.get(CONF_COOKIE_STRING),
             mock=USE_MOCK_DATA,
         )
+        self._session_error_logged = False
 
     async def async_update_data(self):
         try:
@@ -68,12 +69,12 @@ class LuminusCoordinator(DataUpdateCoordinator):
                     severity=ir.IssueSeverity.ERROR,
                     translation_key="session_expired",
                 )
+                if not self._session_error_logged:
+                    _LOGGER.error(err)
+                    self._session_error_logged = True
             if self.data is None:
-                _LOGGER.error(err)
                 raise UpdateFailed(err) from err
-            else:
-                _LOGGER.warning('Could not fetch data from Luminus API.')
-                return self.data
+            return self.data
         except Exception as err:
             if self.data is None:
                 _LOGGER.error(err)
@@ -83,6 +84,7 @@ class LuminusCoordinator(DataUpdateCoordinator):
                 return self.data
 
         ir.async_delete_issue(self.hass, DOMAIN, "session_expired")
+        self._session_error_logged = False
 
         self.data = data
         return data

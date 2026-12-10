@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
+from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import selector
@@ -136,6 +137,47 @@ class LuminusConfigFlow(ConfigFlow, domain=DOMAIN):
         return await self.async_step_cookies()
 
 
+class LuminusRepairFlow(RepairsFlow):
+    """Repair flow to reconfigure cookies when session expires."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self.async_step_confirm(user_input)
+
+    async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            try:
+                api = API(
+                    cookie_string=user_input.get(CONF_COOKIE_STRING, "").strip(),
+                    mock=USE_MOCK_DATA,
+                )
+                valid = await self.hass.async_add_executor_job(api.validate)
+                if not valid:
+                    errors["base"] = "invalid_auth"
+                else:
+                    self.hass.config_entries.async_update_entry(
+                        self._entry,
+                        data={**self._entry.data, CONF_COOKIE_STRING: user_input.get(CONF_COOKIE_STRING, "").strip()},
+                    )
+                    await self.hass.config_entries.async_reload(self._entry.entry_id)
+                    return self.async_create_entry(data={})
+            except APIAuthError:
+                errors["base"] = "invalid_auth"
+            except APIConnectionError:
+                errors["base"] = "cannot_connect"
+            except Exception:
+                _LOGGER.exception("Unexpected error")
+                errors["base"] = "unknown"
+
+        return self.async_show_form(
+            step_id="confirm",
+            data_schema=STEP_COOKIES_SCHEMA,
+            errors=errors,
+        )
 class CannotConnect(HomeAssistantError):
     """Error to indicate we cannot connect."""
 

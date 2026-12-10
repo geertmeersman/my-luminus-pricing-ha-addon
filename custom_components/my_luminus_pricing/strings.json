@@ -83,7 +83,23 @@
   "issues": {
     "session_expired": {
       "title": "Luminus session expired",
-      "description": "Your Luminus session cookies have expired. Click 'Reconfigure' on the integration to paste new cookies."
+      "description": "Your Luminus session cookies have expired.",
+      "fix_flow": {
+        "error": {
+          "invalid_auth": "Invalid authentication - cookies are expired or incorrect",
+          "cannot_connect": "Failed to connect",
+          "unknown": "Unexpected error"
+        },
+        "step": {
+          "confirm": {
+            "title": "Re-authenticate with Luminus",
+            "description": "1. Open https://www.luminus.be/myluminus/nl in your browser and log in.\n2. Open F12 -> Application -> Cookies -> https://www.luminus.be\n3. Right-click -> 'Copy all as header string' and paste below.",
+            "data": {
+              "cookie_string": "Cookie string"
+            }
+          }
+        }
+      }
     }
   }
 }
