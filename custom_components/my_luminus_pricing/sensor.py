@@ -105,7 +105,7 @@ class DateTimeSensor(LuminusBaseSensor):
     
 class EuroSensor(LuminusBaseSensor):
 
-    _attr_state_class  = SensorStateClass.MEASUREMENT
+    _attr_state_class  = SensorStateClass.TOTAL
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_native_unit_of_measurement = 'EUR'
     _attr_suggested_display_precision = 2
