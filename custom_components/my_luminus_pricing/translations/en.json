@@ -1,90 +1,94 @@
 {
-	"config": {
-		"title": "My Luminus Configuration",
-		"abort": {
-			"already_configured": "Device is already configured",
-			"reconfigure_successful": "Reconfiguration successful",
-			"already_in_progress": "A setup is already in progress for this integration"
-		},
-		"error": {
-			"cannot_connect": "Failed to connect",
-			"invalid_auth": "Invalid authentication - session cookies are expired or incorrect",
-			"invalid_settings": "Invalid settings",
-			"unknown": "Unexpected error"
-		},
-		"step": {
-			"cookies": {
-				"title": "My Luminus - Session cookies",
-				"description": "1. Open https://www.luminus.be/myluminus/nl in your browser and log in.\n2. Open F12 -> Application -> Cookies -> https://www.luminus.be\n3. Right-click -> 'Copy all as header string' or copy all cookies as one string and paste below.",
-				"data": {
-					"cookie_string": "Cookie string (paste all cookies here)"
-				}
-			},
-			"reconfigure": {
-				"title": "Re-authenticate with Luminus",
-				"description": "Your Luminus session has expired. Please log in again and paste the new cookies."
-			},
-			"settings": {
-				"title": "Select meter rate",
-				"description": "Select a rate for each EAN number."
-			}
-		}
-	},
-	"entity": {
-		"sensor": {
-			"product_name": {
-				"name": "Name of product"
-			},
-			"dual_day": {
-				"name": "Dual day"
-			},
-			"dual_night": {
-				"name": "Dual night"
-			},
-			"exclusive_night": {
-				"name": "Exclusive night"
-			},
-			"fixed": {
-				"name": "Fixed"
-			},
-			"peak": {
-				"name": "Peak"
-			},
-			"off_peak": {
-				"name": "Off peak"
-			},
-			"super_off_peak": {
-				"name": "Super off peak"
-			},
-			"injection_peak": {
-				"name": "Injection peak"
-			},
-			"injection_off_peak": {
-				"name": "Injection off peak"
-			},
-			"injection_super_off_peak": {
-				"name": "Injection super off peak"
-			},
-			"injection_dual_day": {
-				"name": "Injection dual day"
-			},
-			"injection_dual_night": {
-				"name": "Injection dual night"
-			},
-			"injection_single": {
-				"name": "Injection single"
-			},
-			"single": {
-				"name": "Single"
-			},
-			"single_day": {
-				"name": "Single day"
-			},
-			"last_update": {
-				"name": "Last update"
-			}
-		}
-	},
+  "config": {
+    "title": "My Luminus Configuration",
+    "abort": {
+      "already_configured": "Device is already configured",
+      "reconfigure_successful": "Reconfiguration successful",
+      "already_in_progress": "A setup is already in progress for this integration"
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication - session cookies are expired or incorrect",
+      "invalid_settings": "Invalid settings",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "cookies": {
+        "title": "My Luminus - Session cookies",
+        "description": "1. Open https://www.luminus.be/myluminus/nl in your browser and log in.\n2. Open F12 → Application → Cookies → https://www.luminus.be\n3. Copy the values of `Luminus-Session`, `__session__0` and `__session__1` below.",
+        "data": {
+          "Luminus-Session": "Luminus-Session cookie",
+          "__session__0": "__session__0 cookie",
+          "__session__1": "__session__1 cookie (optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "Re-authenticate with Luminus",
+        "description": "Your Luminus session has expired. Please log in again and paste the new cookies."
+      },
+      "settings": {
+        "title": "Select meter rates",
+        "description": "Select a rate for each EAN number."
+      }
+    }
+  }, 
+  "entity": {
+	"sensor": {
+	  "product_name": { 
+		"name": "Name of product" 
+	  },
+	  "dual_day": { 
+		"name": "Dual day" 
+	  },
+	  "dual_night": { 
+		"name": "Dual night" 
+	  },
+	  "exclusive_night": { 
+		"name": "Exclusive night" 
+	  },
+	  "fixed": { 
+		"name": "Fixed" 
+	  },
+	  "injection_dual_day": { 
+		"name": "Injection dual day" 
+	  },
+	  "injection_dual_night": { 
+		"name": "Injection dual night" 
+	  },
+	  "injection_single": { 
+		"name": "Injection single" 
+	  },
+	  "single": { 
+		"name": "Single" 
+	  },
+	  "single_day": { 
+		"name": "Single day" 
+	  },
+	  "last_update": {
+		"name": "Last update"
+	  },
+	  "amount_open": { "name": "Outstanding amount" },
+	  "advance_amount": { "name": "Current advance" },
+	  "advance_date": { "name": "Current advance date" },
+	  "advance_due_date": { "name": "Current advance due date" },
+	  "advance_status": { "name": "Current advance status" },
+	  "next_advance_amount": { "name": "Next advance" },
+	  "next_advance_due_date": { "name": "Next advance due date" },
+	  "settlement_amount": { "name": "Latest settlement" },
+	  "settlement_date": { "name": "Latest settlement date" },
+	  "total_advances": { "name": "Total advances" },
+	  "total_settlements": { "name": "Total settlements" },
+	  "advance_amount": { "name": "Current advance" },
+	  "advance_frequency": { "name": "Advance frequency" },
+	  "next_advance_date": { "name": "Next advance date" },
+	  "advance_status": { "name": "Advance status" },
+	  "settlement_amount": { "name": "Estimated settlement" },
+	  "ideal_advance_amount": { "name": "Ideal advance" },
+	  "total_amount": { "name": "Total amount" },
+	  "total_paid_amount": { "name": "Total paid" },
+	  "total_open_amount": { "name": "Total open" }
+	}
+  },
   "selector": {
     "meter_type_selector": {
 	  "options": {

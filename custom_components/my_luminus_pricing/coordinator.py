@@ -69,7 +69,30 @@ class LuminusCoordinator(DataUpdateCoordinator):
                         prices["seasonal"] = seasonal_prices
                     meter_prices = prices[meter_type]
                     device = self.create_device(ean_nbr, product_name, energy_type, meter_type, meter_prices)
+
+                    # Fetch budget billing plan (advance info)
+                    try:
+                        budget = await self.hass.async_add_executor_job(self.api.get_budget_billing_plan, ean_nbr)
+                        sim = budget.get('simulation', {})
+                        device['advance_amount'] = budget.get('advanceAmount')
+                        device['advance_frequency'] = budget.get('advanceFrequency')
+                        device['next_advance_date'] = dt.parse_datetime(budget['nextAdvanceDate'] + 'T00:00:00+00:00') if budget.get('nextAdvanceDate') else None
+                        device['advance_status'] = sim.get('currentAdvanceStatus')
+                        device['settlement_amount'] = sim.get('settlementAmount')
+                        device['ideal_advance_amount'] = sim.get('idealAdvanceAmount')
+                        device['total_amount'] = sim.get('totalAmount')
+                        device['total_paid_amount'] = sim.get('totalPaidAmount')
+                        device['total_open_amount'] = sim.get('totalOpenAmount')
+                    except Exception as err:
+                        _LOGGER.debug("Could not fetch budget billing plan for %s: %s", ean_nbr, err)
+
                     data.append(device)
+
+            # Fetch invoices
+            invoices_data = await self.hass.async_add_executor_job(self.api.get_invoices)
+            invoice_device = self.create_invoice_device(invoices_data)
+            data.append(invoice_device)
+
             _LOGGER.info('Data updated.')
 
         except (APIAuthError, APIConnectionError) as err:
@@ -104,6 +127,58 @@ class LuminusCoordinator(DataUpdateCoordinator):
             [{**d, "last_update": d["last_update"].isoformat()} for d in data]
         )
         return data
+
+    def create_invoice_device(self, invoices_data: dict) -> dict:
+        """Create a device dict for invoice/advance data."""
+        invoices = invoices_data.get('invoices', [])
+        advances = sorted(
+            [i for i in invoices if i.get('type') == 'Advance'],
+            key=lambda x: x.get('date', ''),
+        )
+        settlements = sorted(
+            [i for i in invoices if i.get('type') == 'Settlement'],
+            key=lambda x: x.get('date', ''),
+        )
+
+        # Contract account ID from contracts
+        contracts = invoices_data.get('contracts', [])
+        contract_account = invoices_data.get('contractAccountId', 'invoices')
+        # Try to get it from the first invoice
+        if invoices:
+            contract_account = invoices[0].get('contractAccountId', contract_account)
+
+        latest_advance = advances[-1] if advances else {}
+        latest_settlement = settlements[-1] if settlements else {}
+
+        # Next unpaid advance (future or open)
+        next_advance = next(
+            (i for i in advances if i.get('paymentStatus') != 'Paid'),
+            latest_advance,
+        )
+
+        device = {
+            'device_id': f'invoices_{contract_account}',
+            'device_name': 'Luminus Facturen',
+            'device_type': 'Invoices',
+            'last_update': dt.utcnow(),
+            # Current advance amount
+            'advance_amount': latest_advance.get('amount'),
+            'advance_date': dt.parse_datetime(latest_advance['date']) if latest_advance.get('date') else None,
+            'advance_due_date': dt.parse_datetime(latest_advance['dateDue']) if latest_advance.get('dateDue') else None,
+            'advance_status': latest_advance.get('paymentStatus'),
+            # Next advance
+            'next_advance_amount': next_advance.get('amount'),
+            'next_advance_due_date': dt.parse_datetime(next_advance['dateDue']) if next_advance.get('dateDue') else None,
+            # Open amount
+            'amount_open': invoices_data.get('amountOpen', 0),
+            # Latest settlement
+            'settlement_amount': latest_settlement.get('amount'),
+            'settlement_date': dt.parse_datetime(latest_settlement['date']) if latest_settlement.get('date') else None,
+            # Counts
+            'total_advances': len(advances),
+            'total_settlements': len(settlements),
+        }
+        return device
 
     def create_device(self, ean_nbr, product_name, energy_type, meter_type, meter_prices):
         device = {

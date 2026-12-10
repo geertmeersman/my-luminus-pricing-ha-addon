@@ -67,29 +67,25 @@ class LuminusBaseEntity(CoordinatorEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return device information."""
-
-        # ----------------------------------------------------------------------------
-        # Identifiers are what group entities into the same device.
-        # If your device is created elsewhere, you can just specify the indentifiers
-        # parameter to link an entity to a device.
-        # If your device connects via another device, add via_device parameter with
-        # the indentifiers of that device.
-        #
-        # Device identifiers should be unique, so use your integration name (DOMAIN)
-        # and a device uuid, mac address or some other unique attribute.
-        # ----------------------------------------------------------------------------
+        device_type = self.coordinator.get_device_parameter(self.device_id, "device_type")
+        if device_type == 'Invoices':
+            return DeviceInfo(
+                name="Luminus Facturen",
+                manufacturer="Luminus",
+                model="Invoices",
+                sw_version='1.00',
+                identifiers={(DOMAIN, self.device_id)}
+            )
         return DeviceInfo(
-            name=f"{self.coordinator.get_device_parameter(self.device_id, "device_type")} {self.coordinator.get_device_parameter(self.device_id, "device_id")}",
-            #friendly_name=self.coordinator.get_device_parameter(self.device_id, "device_name"),
+            name=f"{self.coordinator.get_device_parameter(self.device_id, 'device_type')} {self.coordinator.get_device_parameter(self.device_id, 'device_id')}",
             manufacturer="Luminus",
-            #model='Electricity meter',
-             model=str(
+            model=str(
                 self.coordinator.get_device_parameter(self.device_id, "device_type")
-             )
-             .replace("_", " ")
-             .title() + ' meter',
+            )
+            .replace("_", " ")
+            .title() + ' meter',
             sw_version='1.00',
-            identifiers={(DOMAIN,self.device_id)}
+            identifiers={(DOMAIN, self.device_id)}
         )
 
     # @property

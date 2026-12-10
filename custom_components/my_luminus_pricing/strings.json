@@ -66,7 +66,27 @@
 	  },
 	  "last_update": {
 		"name": "Last update"
-	  }
+	  },
+	  "amount_open": { "name": "Outstanding amount" },
+	  "advance_amount": { "name": "Current advance" },
+	  "advance_date": { "name": "Current advance date" },
+	  "advance_due_date": { "name": "Current advance due date" },
+	  "advance_status": { "name": "Current advance status" },
+	  "next_advance_amount": { "name": "Next advance" },
+	  "next_advance_due_date": { "name": "Next advance due date" },
+	  "settlement_amount": { "name": "Latest settlement" },
+	  "settlement_date": { "name": "Latest settlement date" },
+	  "total_advances": { "name": "Total advances" },
+	  "total_settlements": { "name": "Total settlements" },
+	  "advance_amount": { "name": "Current advance" },
+	  "advance_frequency": { "name": "Advance frequency" },
+	  "next_advance_date": { "name": "Next advance date" },
+	  "advance_status": { "name": "Advance status" },
+	  "settlement_amount": { "name": "Estimated settlement" },
+	  "ideal_advance_amount": { "name": "Ideal advance" },
+	  "total_amount": { "name": "Total amount" },
+	  "total_paid_amount": { "name": "Total paid" },
+	  "total_open_amount": { "name": "Total open" }
 	}
   },
   "selector": {

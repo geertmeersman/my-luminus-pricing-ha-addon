@@ -111,6 +111,18 @@ class API:
             return self.mock_data[ean]
         return self.get_data(API_BASE + f"/price-information/{ean}")
 
+    def get_invoices(self) -> dict[str, Any]:
+        """Get invoices, advances and payments."""
+        if self.mock:
+            return {"amountOpen": 0, "invoices": [], "payments": [], "contracts": []}
+        return self.get_data(API_BASE + "/invoices")
+
+    def get_budget_billing_plan(self, ean: str) -> dict[str, Any]:
+        """Get budget billing plan (advance info) for a specific EAN."""
+        if self.mock:
+            return {}
+        return self.get_data(API_BASE + f"/budget-billing/plan/{ean}")
+
     def get_data(self, url: str) -> list[dict[str, Any]]:
         try:
             r = self._session.get(url, timeout=HTTP_TIMEOUT, allow_redirects=False)

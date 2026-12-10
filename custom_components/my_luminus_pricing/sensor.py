@@ -41,16 +41,45 @@ async def async_setup_entry(
 
     sensors = []
     skipProps = ['device_id', 'device_name', 'device_type', 'product_name', 'ean', 'meter_type', 'last_update']
-    for device in coordinator.data:
-        sensors.append(LuminusBaseSensor(coordinator, device, 'product_name'))
-        sensors.append(DateTimeSensor(coordinator, device, 'last_update'))
-        for propName, price in device.items():
-            # Skip meta properties
-            if(propName in skipProps):
-                continue
+    budget_props = ['advance_amount', 'advance_frequency', 'next_advance_date', 'advance_status',
+                    'settlement_amount', 'ideal_advance_amount', 'total_amount', 'total_paid_amount', 'total_open_amount']
+    budget_date_props = ['next_advance_date']
+    budget_euro_props = ['advance_amount', 'settlement_amount', 'ideal_advance_amount',
+                         'total_amount', 'total_paid_amount', 'total_open_amount']
+    invoice_skip = ['device_id', 'device_name', 'device_type', 'last_update']
 
-            sensorType = YearlyPriceSensor if propName == 'fixed' else EnergyPriceSensor
-            sensors.append(sensorType(coordinator, device, propName))
+    for device in coordinator.data:
+        if device.get('device_type') == 'Invoices':
+            sensors.append(DateTimeSensor(coordinator, device, 'last_update'))
+            sensors.append(EuroSensor(coordinator, device, 'amount_open'))
+            sensors.append(EuroSensor(coordinator, device, 'advance_amount'))
+            sensors.append(DateTimeSensor(coordinator, device, 'advance_date'))
+            sensors.append(DateTimeSensor(coordinator, device, 'advance_due_date'))
+            sensors.append(LuminusBaseSensor(coordinator, device, 'advance_status'))
+            sensors.append(EuroSensor(coordinator, device, 'next_advance_amount'))
+            sensors.append(DateTimeSensor(coordinator, device, 'next_advance_due_date'))
+            sensors.append(EuroSensor(coordinator, device, 'settlement_amount'))
+            sensors.append(DateTimeSensor(coordinator, device, 'settlement_date'))
+            sensors.append(LuminusBaseSensor(coordinator, device, 'total_advances'))
+            sensors.append(LuminusBaseSensor(coordinator, device, 'total_settlements'))
+        else:
+            sensors.append(LuminusBaseSensor(coordinator, device, 'product_name'))
+            sensors.append(DateTimeSensor(coordinator, device, 'last_update'))
+            for propName, price in device.items():
+                if propName in skipProps or propName in budget_props:
+                    continue
+                sensorType = YearlyPriceSensor if propName == 'fixed' else EnergyPriceSensor
+                sensors.append(sensorType(coordinator, device, propName))
+            # Budget billing sensors
+            for propName in budget_props:
+                if device.get(propName) is None:
+                    continue
+                if propName in budget_date_props:
+                    sensors.append(DateTimeSensor(coordinator, device, propName))
+                elif propName in budget_euro_props:
+                    sensors.append(EuroSensor(coordinator, device, propName))
+                else:
+                    sensors.append(LuminusBaseSensor(coordinator, device, propName))
 
     # Now create the sensors.
     async_add_entities(sensors)
@@ -74,6 +103,15 @@ class DateTimeSensor(LuminusBaseSensor):
     _attr_device_class = SensorDeviceClass.TIMESTAMP 
     
     
+class EuroSensor(LuminusBaseSensor):
+
+    _attr_state_class  = SensorStateClass.MEASUREMENT
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = 'EUR'
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:cash"
+
+
 class YearlyPriceSensor(LuminusBaseSensor):
 
     _attr_state_class  = SensorStateClass.MEASUREMENT

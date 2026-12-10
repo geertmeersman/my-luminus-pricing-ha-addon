@@ -82,6 +82,66 @@
 			},
 			"last_update": {
 				"name": "Bijgewerkt op"
+			},
+			"amount_open": {
+				"name": "Openstaand bedrag"
+			},
+			"advance_amount": {
+				"name": "Huidig voorschot"
+			},
+			"advance_date": {
+				"name": "Datum huidig voorschot"
+			},
+			"advance_due_date": {
+				"name": "Vervaldatum huidig voorschot"
+			},
+			"advance_status": {
+				"name": "Status huidig voorschot"
+			},
+			"next_advance_amount": {
+				"name": "Volgend voorschot"
+			},
+			"next_advance_due_date": {
+				"name": "Vervaldatum volgend voorschot"
+			},
+			"settlement_amount": {
+				"name": "Laatste afrekening"
+			},
+			"settlement_date": {
+				"name": "Datum laatste afrekening"
+			},
+			"total_advances": {
+				"name": "Aantal voorschotten"
+			},
+			"total_settlements": {
+				"name": "Aantal afrekeningen"
+			},
+			"advance_amount": {
+				"name": "Huidig voorschot"
+			},
+			"advance_frequency": {
+				"name": "Voorschotfrequentie"
+			},
+			"next_advance_date": {
+				"name": "Volgende voorschotdatum"
+			},
+			"advance_status": {
+				"name": "Voorschotstatus"
+			},
+			"settlement_amount": {
+				"name": "Geschat afrekenbedrag"
+			},
+			"ideal_advance_amount": {
+				"name": "Ideaal voorschot"
+			},
+			"total_amount": {
+				"name": "Totaal bedrag"
+			},
+			"total_paid_amount": {
+				"name": "Totaal betaald"
+			},
+			"total_open_amount": {
+				"name": "Totaal openstaand"
 			}
 		}
 	},
