@@ -158,7 +158,7 @@ class LuminusCoordinator(DataUpdateCoordinator):
 
         device = {
             'device_id': f'invoices_{contract_account}',
-            'device_name': 'Luminus Facturen',
+            'device_name': 'invoices',
             'device_type': 'Invoices',
             'last_update': dt.utcnow(),
             # Current advance amount

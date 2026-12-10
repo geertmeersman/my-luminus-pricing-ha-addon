@@ -70,11 +70,11 @@ class LuminusBaseEntity(CoordinatorEntity):
         device_type = self.coordinator.get_device_parameter(self.device_id, "device_type")
         if device_type == 'Invoices':
             return DeviceInfo(
-                name="Luminus Facturen",
+                name="Luminus Invoices",
                 manufacturer="Luminus",
                 model="Invoices",
                 sw_version='1.00',
-                identifiers={(DOMAIN, self.device_id)}
+                identifiers={(DOMAIN, self.device_id)},
             )
         return DeviceInfo(
             name=f"{self.coordinator.get_device_parameter(self.device_id, 'device_type')} {self.coordinator.get_device_parameter(self.device_id, 'device_id')}",
