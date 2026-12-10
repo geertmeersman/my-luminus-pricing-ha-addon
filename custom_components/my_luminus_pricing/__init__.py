@@ -48,19 +48,9 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: MyConfigEntry) ->
     # ----------------------------------------------------------------------------
     coordinator = LuminusCoordinator(hass, config_entry)
 
-    # ----------------------------------------------------------------------------
-    # Perform an initial data load from api.
-    # async_config_entry_first_refresh() is special in that it does not log errors
-    # if it fails.
-    # ----------------------------------------------------------------------------
+    await coordinator.async_load_stored_data()
     await coordinator.async_config_entry_first_refresh()
 
-    # ----------------------------------------------------------------------------
-    # Test to see if api initialised correctly, else raise ConfigNotReady to make
-    # HA retry setup.
-    # Change this to match how your api will know if connected or successful
-    # update.
-    # ----------------------------------------------------------------------------
     if not coordinator.data:
         raise ConfigEntryNotReady
 

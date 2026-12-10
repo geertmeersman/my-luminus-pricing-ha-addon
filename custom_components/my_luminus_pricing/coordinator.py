@@ -6,6 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt
 from .api import API, APIAuthError, APIConnectionError
 from .const import DOMAIN, DEFAULT_SCAN_INTERVAL, USE_MOCK_DATA, CONF_COOKIE_STRING
@@ -13,6 +14,7 @@ from homeassistant.helpers import issue_registry as ir
 import logging
 
 _LOGGER = logging.getLogger(__name__)
+STORAGE_VERSION = 1
 
 class LuminusCoordinator(DataUpdateCoordinator):
 
@@ -37,6 +39,17 @@ class LuminusCoordinator(DataUpdateCoordinator):
             mock=USE_MOCK_DATA,
         )
         self._session_error_logged = False
+        self._store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{config_entry.entry_id}.data")
+
+    async def async_load_stored_data(self) -> None:
+        """Load persisted data from storage into self.data on startup."""
+        stored = await self._store.async_load()
+        if isinstance(stored, list):
+            for device in stored:
+                if "last_update" in device and isinstance(device["last_update"], str):
+                    device["last_update"] = dt.parse_datetime(device["last_update"])
+            self.data = stored
+            _LOGGER.debug("Loaded %d devices from storage", len(stored))
 
     async def async_update_data(self):
         try:
@@ -87,6 +100,9 @@ class LuminusCoordinator(DataUpdateCoordinator):
         self._session_error_logged = False
 
         self.data = data
+        await self._store.async_save(
+            [{**d, "last_update": d["last_update"].isoformat()} for d in data]
+        )
         return data
 
     def create_device(self, ean_nbr, product_name, energy_type, meter_type, meter_prices):
