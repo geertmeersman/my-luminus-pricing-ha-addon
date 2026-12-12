@@ -41,13 +41,19 @@ class LuminusCoordinator(DataUpdateCoordinator):
         self._session_error_logged = False
         self._store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{config_entry.entry_id}.data")
 
+    _DATE_FIELDS = {
+        "last_update", "advance_date", "advance_due_date",
+        "next_advance_due_date", "settlement_date", "next_advance_date",
+    }
+
     async def async_load_stored_data(self) -> None:
         """Load persisted data from storage into self.data on startup."""
         stored = await self._store.async_load()
         if isinstance(stored, list):
             for device in stored:
-                if "last_update" in device and isinstance(device["last_update"], str):
-                    device["last_update"] = dt.parse_datetime(device["last_update"])
+                for field in self._DATE_FIELDS:
+                    if field in device and isinstance(device[field], str):
+                        device[field] = dt.parse_datetime(device[field])
             self.data = stored
             _LOGGER.debug("Loaded %d devices from storage", len(stored))
 
@@ -123,9 +129,12 @@ class LuminusCoordinator(DataUpdateCoordinator):
         self._session_error_logged = False
 
         self.data = data
-        await self._store.async_save(
-            [{**d, "last_update": d["last_update"].isoformat()} for d in data]
-        )
+        def _serialize(device: dict) -> dict:
+            return {
+                k: v.isoformat() if k in self._DATE_FIELDS and v is not None else v
+                for k, v in device.items()
+            }
+        await self._store.async_save([_serialize(d) for d in data])
         return data
 
     def create_invoice_device(self, invoices_data: dict) -> dict:
